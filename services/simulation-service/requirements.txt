@@ -23,7 +23,7 @@ eppy>=0.5.63
 # Database (async PostgreSQL)
 sqlalchemy[asyncio]>=2.0.36
 asyncpg>=0.30.0
-alembic>=1.14.0
+alembic>=1.18.5
 
 # Redis (event bus)
 redis>=5.2.0
