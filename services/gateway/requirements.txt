@@ -11,7 +11,7 @@ httpx>=0.28.0
 
 # Data validation & settings
 pydantic>=2.10.0
-pydantic-settings>=2.7.0
+pydantic-settings>=2.14.2
 
 # Authentication & Security
 pyjwt>=2.10.0
