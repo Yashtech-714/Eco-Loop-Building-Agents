@@ -8,7 +8,7 @@ uvicorn[standard]>=0.32.0
 
 # Data validation
 pydantic>=2.10.0
-pydantic-settings>=2.7.0
+pydantic-settings>=2.14.2
 
 # EnergyPlus Python bindings
 # NOTE: pyenergyplus is bundled with EnergyPlus installation
