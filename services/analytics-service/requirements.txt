@@ -18,7 +18,7 @@ python-dotenv>=1.0.0
 pyyaml>=6.0.2
 
 # WebSocket support
-websockets>=14.1
+websockets>=16.1.1
 
 # Data processing
 numpy>=2.2.0
