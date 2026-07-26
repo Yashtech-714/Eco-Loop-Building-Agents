@@ -1,0 +1,33 @@
+# =============================================================================
+# Comfort Thresholds — PMV/Temperature/Humidity Standards
+# =============================================================================
+# Based on ASHRAE Standard 55 (Thermal Environmental Conditions for Human Occupancy)
+# =============================================================================
+
+pmv:
+  comfortable_min: -0.5    # Lower bound of comfortable PMV range
+  comfortable_max: 0.5     # Upper bound of comfortable PMV range
+  warning_min: -1.0        # Below this: mild discomfort
+  warning_max: 1.0         # Above this: mild discomfort
+  emergency_min: -1.5      # Below this: emergency objective override
+  emergency_max: 1.5       # Above this: emergency objective override
+
+temperature:
+  occupied_min_c: 20.0     # Minimum zone temperature during occupancy
+  occupied_max_c: 26.0     # Maximum zone temperature during occupancy
+  unoccupied_min_c: 15.0   # Minimum when unoccupied (energy saving)
+  unoccupied_max_c: 29.0   # Maximum when unoccupied
+
+humidity:
+  min_rh_pct: 30.0         # ASHRAE 55 lower bound
+  max_rh_pct: 60.0         # ASHRAE 55 upper bound
+
+iaq:
+  co2_warning_ppm: 800     # CO₂ threshold for ventilation increase
+  co2_critical_ppm: 1000   # CO₂ threshold for emergency ventilation
+
+# Fanger comfort model inputs (typical office occupants)
+comfort_model_defaults:
+  metabolic_rate_met: 1.2   # Sedentary office work
+  clothing_insulation_clo: 0.5  # Summer clothing (light trousers + shirt)
+  air_velocity_ms: 0.1      # Typical office air velocity

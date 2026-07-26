@@ -1,0 +1,50 @@
+global:
+  environment: production
+  namespace: eco-loop
+
+gateway:
+  replicaCount: 2
+  image:
+    repository: eco-loop/gateway
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+simulation:
+  replicaCount: 2
+  image:
+    repository: eco-loop/simulation-service
+    tag: latest
+    pullPolicy: IfNotPresent
+
+agent:
+  replicaCount: 2
+  image:
+    repository: eco-loop/agent-service
+    tag: latest
+    pullPolicy: IfNotPresent
+
+analytics:
+  replicaCount: 2
+  image:
+    repository: eco-loop/analytics-service
+    tag: latest
+    pullPolicy: IfNotPresent
+
+dashboard:
+  replicaCount: 2
+  image:
+    repository: eco-loop/dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: nginx
+  host: eco-loop.local

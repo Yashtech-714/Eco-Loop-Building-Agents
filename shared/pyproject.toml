@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "eco-loop-shared"
+version = "0.1.0"
+description = "Shared contracts, events, utilities, and infrastructure for the Eco-Loop Platform"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "structlog>=24.4.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0.2",
+    "httpx>=0.28.0",
+    "redis>=5.2.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "aiosqlite>=0.20.0",
+    "fastapi>=0.115.0",
+    "starlette>=0.41.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "contracts",
+    "events",
+    "config",
+    "logging",
+    "exceptions",
+    "models",
+    "utils",
+    "interfaces",
+    "health",
+    "middleware",
+    "redis",
+    "database",
+    "http",
+    "di",
+    "app",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "mypy>=1.14.0",
+    "ruff>=0.9.0",
+]

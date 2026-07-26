@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: eco-loop
+  labels:
+    app.kubernetes.io/name: eco-loop-platform
+    app.kubernetes.io/part-of: eco-loop
+    environment: production
+  annotations:
+    eco-loop.io/description: "Autonomous Physical AI Building Energy Optimization Platform"

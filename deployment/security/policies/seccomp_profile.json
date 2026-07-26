@@ -1,0 +1,39 @@
+{
+  "defaultAction": "SCMP_ACT_ERRNO",
+  "architectures": [
+    "SCMP_ARCH_X86_64",
+    "SCMP_ARCH_X86",
+    "SCMP_ARCH_AARCH64"
+  ],
+  "syscalls": [
+    {
+      "names": [
+        "read",
+        "write",
+        "open",
+        "close",
+        "fstat",
+        "lseek",
+        "mmap",
+        "mprotect",
+        "munmap",
+        "brk",
+        "rt_sigaction",
+        "rt_sigprocmask",
+        "ioctl",
+        "nanosleep",
+        "epoll_create1",
+        "epoll_ctl",
+        "epoll_wait",
+        "socket",
+        "connect",
+        "accept",
+        "sendto",
+        "recvfrom",
+        "bind",
+        "listen"
+      ],
+      "action": "SCMP_ACT_ALLOW"
+    }
+  ]
+}

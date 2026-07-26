@@ -1,0 +1,47 @@
+# =============================================================================
+# Agent Service — Python Dependencies
+# =============================================================================
+
+# Web framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+
+# Data validation
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# AI Agent Framework
+langgraph>=0.2.60
+langchain-core>=0.3.0
+
+# Typed tool definitions and structured outputs
+pydantic-ai>=0.0.14
+
+# LLM HTTP client (Ollama)
+httpx>=0.28.0
+openai>=1.58.0        # Ollama exposes OpenAI-compatible API
+
+# Database (async PostgreSQL)
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+alembic>=1.14.0
+
+# Redis (event bus consumer + publisher)
+redis>=5.2.0
+
+# YAML config loading
+pyyaml>=6.0.2
+
+# Structured logging
+structlog>=24.4.0
+
+# Metrics
+prometheus-client>=0.21.0
+prometheus-fastapi-instrumentator>=7.0.0
+
+# Async utilities
+anyio>=4.8.0
+tenacity>=9.0.0       # Retry logic for LLM calls + HTTP client
+
+# Environment
+python-dotenv>=1.0.0

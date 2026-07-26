@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: eco-loop-config
+  namespace: eco-loop
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  REDIS_URL: "redis://eco-loop-redis:6379/0"
+  OLLAMA_BASE_URL: "http://eco-loop-ollama:11434"
+  SIMULATION_SERVICE_URL: "http://eco-loop-simulation:8001"
+  AGENT_SERVICE_URL: "http://eco-loop-agent:8002"
+  ANALYTICS_SERVICE_URL: "http://eco-loop-analytics:8003"
+  LLM_MODEL: "qwen2.5:7b"
+  CARBON_INTENSITY_KG_PER_KWH: "0.82"
+  RATE_LIMIT_REQUESTS_PER_MINUTE: "100"

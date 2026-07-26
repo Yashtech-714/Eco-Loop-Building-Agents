@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: eco-loop-postgres-sim
+  namespace: eco-loop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-sim
+  template:
+    metadata:
+      labels:
+        app: postgres-sim
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - name: POSTGRES_DB
+              value: "eco_simulation"
+            - name: POSTGRES_USER
+              value: "eco_sim"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: eco-loop-secrets
+                  key: POSTGRES_SIM_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: sim-db-storage
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "eco_sim", "-d", "eco_simulation"]
+            initialDelaySeconds: 15
+            periodSeconds: 10
+      volumes:
+        - name: sim-db-storage
+          persistentVolumeClaim:
+            claimName: postgres-sim-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: eco-loop-postgres-sim
+  namespace: eco-loop
+spec:
+  type: ClusterIP
+  ports:
+    - port: 5432
+      targetPort: 5432
+  selector:
+    app: postgres-sim

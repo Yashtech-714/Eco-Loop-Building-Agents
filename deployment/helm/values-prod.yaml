@@ -1,0 +1,21 @@
+global:
+  environment: production
+
+gateway:
+  replicaCount: 4
+
+simulation:
+  replicaCount: 3
+
+agent:
+  replicaCount: 4
+
+analytics:
+  replicaCount: 3
+
+dashboard:
+  replicaCount: 3
+
+ingress:
+  enabled: true
+  host: eco-loop.production.cloud

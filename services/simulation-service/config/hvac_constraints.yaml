@@ -1,0 +1,47 @@
+# =============================================================================
+# HVAC Hardware Constraints
+# =============================================================================
+# These are hard limits enforced by the optimization validator.
+# NO setpoint command from the LLM may exceed these bounds.
+# =============================================================================
+
+thermostat:
+  # Cooling setpoint bounds (°C)
+  cooling_setpoint:
+    min_c: 18.0         # Absolute minimum cooling setpoint
+    max_c: 30.0         # Absolute maximum cooling setpoint
+    default_c: 24.0     # Default when no AI control
+    max_rate_of_change_c_per_step: 3.0  # Max change per control step
+
+  # Heating setpoint bounds (°C)
+  heating_setpoint:
+    min_c: 10.0         # Absolute minimum heating setpoint
+    max_c: 26.0         # Absolute maximum heating setpoint
+    default_c: 20.0     # Default when no AI control
+    max_rate_of_change_c_per_step: 3.0
+
+  # Deadband (cooling must be > heating by at least this)
+  min_deadband_c: 2.0
+
+fan:
+  min_speed_fraction: 0.0   # 0 = off
+  max_speed_fraction: 1.0   # 1 = full speed
+  min_occupied_speed: 0.3   # Minimum speed when zone is occupied
+
+ventilation:
+  min_fraction: 0.0
+  max_fraction: 1.0
+  min_occupied_fraction: 0.1  # Minimum fresh air when occupied (IAQ compliance)
+
+# Zones that must maintain setpoints independently (cannot share commands)
+zone_independence: true
+
+# Time-of-day restrictions (override AI during these windows)
+restrictions:
+  - name: "Frost protection"
+    active_hours: [0, 6]  # Midnight to 6am
+    heating_min_c: 12.0   # Never let building drop below 12°C at night
+  - name: "Weekend setback"
+    active_days: [5, 6]   # Saturday, Sunday (0=Monday)
+    cooling_setpoint_c: 27.0
+    heating_setpoint_c: 17.0

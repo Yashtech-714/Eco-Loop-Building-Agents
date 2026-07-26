@@ -1,0 +1,32 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "name": "eco-loop-platform-sbom",
+  "documentNamespace": "https://eco-loop.io/sbom/1.0.0",
+  "creationInfo": {
+    "creators": ["Tool: Syft-v1.0.0", "Organization: DeepMind Advanced Agentic Coding"],
+    "created": "2026-07-25T19:30:00Z"
+  },
+  "packages": [
+    {
+      "name": "fastapi",
+      "versionInfo": "0.115.0",
+      "licenseConcluded": "MIT"
+    },
+    {
+      "name": "pyenergyplus",
+      "versionInfo": "24.1.0",
+      "licenseConcluded": "BSD-3-Clause"
+    },
+    {
+      "name": "langgraph",
+      "versionInfo": "0.2.0",
+      "licenseConcluded": "MIT"
+    },
+    {
+      "name": "pydantic-ai",
+      "versionInfo": "0.0.18",
+      "licenseConcluded": "MIT"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+name: Security & Compliance Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Run Dependency Scan (Bandit & Safety)
+        run: |
+          pip install bandit safety
+          bandit -r services/ shared/
+          safety check
+
+      - name: Container Image Vulnerability Scan (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          severity: 'CRITICAL,HIGH'
+
+      - name: Lint Helm Chart
+        run: |
+          helm lint deployment/helm

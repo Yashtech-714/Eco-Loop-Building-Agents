@@ -1,0 +1,11 @@
+apiVersion: v2
+name: eco-loop-platform
+description: Helm chart for deploying Eco-Loop Building Agents Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - building-automation
+  - physical-ai
+  - energyplus
+  - microservices

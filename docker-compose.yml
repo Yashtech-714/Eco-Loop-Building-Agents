@@ -1,0 +1,344 @@
+# =============================================================================
+# ECO-LOOP PLATFORM — DOCKER COMPOSE
+# =============================================================================
+# Development orchestration for the complete platform.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.override.yml up -d
+# Or simply: make up
+# =============================================================================
+
+name: eco-loop-platform
+
+# ---------------------------------------------------------------------------
+# Networks
+# ---------------------------------------------------------------------------
+networks:
+  external-net:
+    name: eco-loop-external
+    driver: bridge
+  internal-net:
+    name: eco-loop-internal
+    driver: bridge
+    internal: false   # Allow internet in dev (for package installs). Set true in prod.
+
+# ---------------------------------------------------------------------------
+# Volumes
+# ---------------------------------------------------------------------------
+volumes:
+  postgres-sim-data:
+    name: eco-loop-postgres-sim
+  postgres-agent-data:
+    name: eco-loop-postgres-agent
+  postgres-analytics-data:
+    name: eco-loop-postgres-analytics
+  redis-data:
+    name: eco-loop-redis
+  ollama-models:
+    name: eco-loop-ollama-models
+  idf-files:
+    name: eco-loop-idf-files
+  sim-logs:
+    name: eco-loop-sim-logs
+  agent-logs:
+    name: eco-loop-agent-logs
+
+# ---------------------------------------------------------------------------
+# Services
+# ---------------------------------------------------------------------------
+services:
+
+  # -------------------------------------------------------------------------
+  # Infrastructure: Redis
+  # -------------------------------------------------------------------------
+  redis:
+    image: redis:7.4-alpine
+    container_name: eco-loop-redis
+    restart: unless-stopped
+    command: >
+      redis-server
+        --save 60 1000
+        --loglevel warning
+        --maxmemory 512mb
+        --maxmemory-policy allkeys-lru
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+      - ./deployment/docker/redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - internal-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # -------------------------------------------------------------------------
+  # Infrastructure: PostgreSQL — Simulation Database
+  # -------------------------------------------------------------------------
+  postgres-sim:
+    image: postgres:16-alpine
+    container_name: eco-loop-postgres-sim
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_SIM_DB:-eco_simulation}
+      POSTGRES_USER: ${POSTGRES_SIM_USER:-eco_sim}
+      POSTGRES_PASSWORD: ${POSTGRES_SIM_PASSWORD:-devpassword}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_SIM_PORT:-5432}:5432"
+    volumes:
+      - postgres-sim-data:/var/lib/postgresql/data
+    networks:
+      - internal-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SIM_USER:-eco_sim} -d ${POSTGRES_SIM_DB:-eco_simulation}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -------------------------------------------------------------------------
+  # Infrastructure: PostgreSQL — Agent Database
+  # -------------------------------------------------------------------------
+  postgres-agent:
+    image: postgres:16-alpine
+    container_name: eco-loop-postgres-agent
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_AGENT_DB:-eco_agent}
+      POSTGRES_USER: ${POSTGRES_AGENT_USER:-eco_agent}
+      POSTGRES_PASSWORD: ${POSTGRES_AGENT_PASSWORD:-devpassword}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_AGENT_PORT:-5433}:5432"
+    volumes:
+      - postgres-agent-data:/var/lib/postgresql/data
+    networks:
+      - internal-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_AGENT_USER:-eco_agent} -d ${POSTGRES_AGENT_DB:-eco_agent}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -------------------------------------------------------------------------
+  # Infrastructure: PostgreSQL — Analytics Database
+  # -------------------------------------------------------------------------
+  postgres-analytics:
+    image: postgres:16-alpine
+    container_name: eco-loop-postgres-analytics
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_ANALYTICS_DB:-eco_analytics}
+      POSTGRES_USER: ${POSTGRES_ANALYTICS_USER:-eco_analytics}
+      POSTGRES_PASSWORD: ${POSTGRES_ANALYTICS_PASSWORD:-devpassword}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "${POSTGRES_ANALYTICS_PORT:-5434}:5432"
+    volumes:
+      - postgres-analytics-data:/var/lib/postgresql/data
+    networks:
+      - internal-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ANALYTICS_USER:-eco_analytics} -d ${POSTGRES_ANALYTICS_DB:-eco_analytics}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -------------------------------------------------------------------------
+  # Infrastructure: Ollama (LLM Inference)
+  # -------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    container_name: eco-loop-ollama
+    restart: unless-stopped
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    networks:
+      - internal-net
+    environment:
+      OLLAMA_KEEP_ALIVE: "24h"
+      OLLAMA_NUM_PARALLEL: "1"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    # Uncomment the following for GPU support:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # -------------------------------------------------------------------------
+  # Service: API Gateway
+  # -------------------------------------------------------------------------
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+      target: development
+    container_name: eco-loop-gateway
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: gateway
+      SIMULATION_SERVICE_URL: http://simulation-service:8001
+      AGENT_SERVICE_URL: http://agent-service:8002
+      ANALYTICS_SERVICE_URL: http://analytics-service:8003
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    networks:
+      - external-net
+      - internal-net
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # -------------------------------------------------------------------------
+  # Service: Simulation Service
+  # -------------------------------------------------------------------------
+  simulation-service:
+    build:
+      context: .
+      dockerfile: services/simulation-service/Dockerfile
+      target: development
+    container_name: eco-loop-simulation
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: simulation-service
+      SIMULATION_DB_URL: postgresql+asyncpg://eco_sim:devpassword@postgres-sim:5432/eco_simulation
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${SIMULATION_PORT:-8001}:8001"
+    volumes:
+      - idf-files:/app/idf
+      - sim-logs:/app/logs
+    networks:
+      - internal-net
+    depends_on:
+      postgres-sim:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # -------------------------------------------------------------------------
+  # Service: Agent Service
+  # -------------------------------------------------------------------------
+  agent-service:
+    build:
+      context: .
+      dockerfile: services/agent-service/Dockerfile
+      target: development
+    container_name: eco-loop-agent
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: agent-service
+      AGENT_DB_URL: postgresql+asyncpg://eco_agent:devpassword@postgres-agent:5432/eco_agent
+      REDIS_URL: redis://redis:6379/0
+      OLLAMA_BASE_URL: http://ollama:11434
+      SIMULATION_SERVICE_URL: http://simulation-service:8001
+    ports:
+      - "${AGENT_PORT:-8002}:8002"
+    volumes:
+      - agent-logs:/app/logs
+    networks:
+      - internal-net
+    depends_on:
+      postgres-agent:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+      simulation-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8002/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 45s
+
+  # -------------------------------------------------------------------------
+  # Service: Analytics Service
+  # -------------------------------------------------------------------------
+  analytics-service:
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+      target: development
+    container_name: eco-loop-analytics
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      SERVICE_NAME: analytics-service
+      ANALYTICS_DB_URL: postgresql+asyncpg://eco_analytics:devpassword@postgres-analytics:5432/eco_analytics
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${ANALYTICS_PORT:-8003}:8003"
+    networks:
+      - external-net
+      - internal-net
+    depends_on:
+      postgres-analytics:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8003/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+
+  # -------------------------------------------------------------------------
+  # Service: Dashboard (React + Vite)
+  # -------------------------------------------------------------------------
+  dashboard:
+    build:
+      context: services/dashboard
+      dockerfile: Dockerfile
+      target: development
+    container_name: eco-loop-dashboard
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+      VITE_WS_BASE_URL: ${VITE_WS_BASE_URL:-ws://localhost:8000}
+      VITE_APP_TITLE: ${VITE_APP_TITLE:-Eco-Loop Platform}
+    ports:
+      - "${DASHBOARD_PORT:-3000}:3000"
+    networks:
+      - external-net
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

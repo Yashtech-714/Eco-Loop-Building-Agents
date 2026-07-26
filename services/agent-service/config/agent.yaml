@@ -1,0 +1,46 @@
+# =============================================================================
+# Agent Configuration
+# =============================================================================
+
+llm:
+  model: qwen2.5:7b
+  temperature: 0.1
+  max_tokens: 1024
+  timeout_seconds: 60
+  max_retries: 3
+
+  # Prompt budget (approximate token counts)
+  max_prompt_tokens: 2000
+  max_completion_tokens: 500
+
+agent:
+  memory_window: 10              # Short-term memory: last N decisions
+  max_tool_calls_per_step: 5
+  confidence_threshold: 0.4     # Min LLM confidence score to actuate
+  fallback_on_parse_error: true  # Apply safe defaults if LLM fails to produce valid JSON
+  max_graph_retries: 2           # LangGraph retry attempts on JSON parse error
+
+objectives:
+  # Time-of-day based objective weights
+  # Weights are normalized at runtime; higher = higher priority
+  pre_occupancy:   # 06:00 - 08:00
+    minimize_energy: 0.3
+    maintain_comfort: 0.5
+    pre_condition: 0.2
+
+  peak_hours:      # 09:00 - 17:00 weekdays
+    minimize_energy: 0.2
+    maintain_comfort: 0.5
+    reduce_peak_demand: 0.3
+
+  post_occupancy:  # 17:00 - 22:00
+    minimize_energy: 0.6
+    maintain_comfort: 0.3
+    reduce_peak_demand: 0.1
+
+  night:           # 22:00 - 06:00
+    minimize_energy: 0.8
+    maintain_comfort: 0.2
+
+  emergency:       # PMV > ±1.5 (override)
+    maintain_comfort: 1.0

@@ -1,0 +1,9 @@
+apiVersion: policy/v1
+kind: PodSecurityConfiguration
+defaults:
+  enforce: "restricted"
+  enforce-version: "latest"
+  audit: "restricted"
+  audit-version: "latest"
+  warn: "restricted"
+  warn-version: "latest"

@@ -1,0 +1,89 @@
+# =============================================================================
+# ECO-LOOP PLATFORM — DOCKER COMPOSE DEVELOPMENT OVERRIDES
+# =============================================================================
+# Applied on top of docker-compose.yml during local development.
+# Provides: hot reload, debug ports, verbose logging, relaxed constraints.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.override.yml up
+# (This file is automatically picked up by: make up)
+# =============================================================================
+
+services:
+
+  # API Gateway — hot reload with volume mount
+  gateway:
+    build:
+      target: development
+    volumes:
+      - ./services/gateway/src:/app/src:ro
+      - ./shared:/app/shared:ro
+    environment:
+      LOG_LEVEL: DEBUG
+      ENVIRONMENT: development
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload --log-level debug
+
+  # Simulation Service — hot reload
+  simulation-service:
+    build:
+      target: development
+    volumes:
+      - ./services/simulation-service/src:/app/src:ro
+      - ./shared:/app/shared:ro
+      - ./services/simulation-service/config:/app/config:ro
+    environment:
+      LOG_LEVEL: DEBUG
+      ENVIRONMENT: development
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8001 --reload --log-level debug
+
+  # Agent Service — hot reload
+  agent-service:
+    build:
+      target: development
+    volumes:
+      - ./services/agent-service/src:/app/src:ro
+      - ./shared:/app/shared:ro
+      - ./services/agent-service/config:/app/config:ro
+    environment:
+      LOG_LEVEL: DEBUG
+      ENVIRONMENT: development
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8002 --reload --log-level debug
+
+  # Analytics Service — hot reload
+  analytics-service:
+    build:
+      target: development
+    volumes:
+      - ./services/analytics-service/src:/app/src:ro
+      - ./shared:/app/shared:ro
+      - ./services/analytics-service/config:/app/config:ro
+    environment:
+      LOG_LEVEL: DEBUG
+      ENVIRONMENT: development
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8003 --reload --log-level debug
+
+  # Dashboard — Vite dev server with HMR
+  dashboard:
+    build:
+      target: development
+    volumes:
+      - ./services/dashboard/src:/app/src:ro
+      - ./services/dashboard/public:/app/public:ro
+    environment:
+      NODE_ENV: development
+
+  # Redis — expose for local debugging tools
+  redis:
+    ports:
+      - "6379:6379"
+
+  # PostgreSQL instances — expose all ports for local DB clients
+  postgres-sim:
+    ports:
+      - "5432:5432"
+
+  postgres-agent:
+    ports:
+      - "5433:5432"
+
+  postgres-analytics:
+    ports:
+      - "5434:5432"

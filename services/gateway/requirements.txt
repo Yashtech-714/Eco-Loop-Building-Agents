@@ -1,0 +1,35 @@
+# =============================================================================
+# API Gateway — Python Dependencies
+# =============================================================================
+
+# Web framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+
+# HTTP client for proxying to downstream services
+httpx>=0.28.0
+
+# Data validation & settings
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# Authentication & Security
+pyjwt>=2.10.0
+passlib[bcrypt]>=1.7.4
+
+# Structured logging
+structlog>=24.4.0
+
+# Metrics (Prometheus)
+prometheus-client>=0.21.0
+prometheus-fastapi-instrumentator>=7.0.0
+
+# Redis (rate limiting & health caching)
+redis>=5.2.0
+
+# CORS & multipart
+python-multipart>=0.0.20
+python-dotenv>=1.0.0
+
+# WebSocket proxying
+websockets>=14.1

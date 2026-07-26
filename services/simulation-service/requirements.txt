@@ -1,0 +1,42 @@
+# =============================================================================
+# Simulation Service — Python Dependencies
+# =============================================================================
+
+# Web framework
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+
+# Data validation
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# EnergyPlus Python bindings
+# NOTE: pyenergyplus is bundled with EnergyPlus installation
+# It is NOT on PyPI. It is available at:
+# {ENERGYPLUS_DIR}/pyenergyplus/
+# Install via: pip install {ENERGYPLUS_DIR}/pyenergyplus/
+# See: https://energyplus.readthedocs.io/en/stable/api.html
+
+# IDF file manipulation
+eppy>=0.5.63
+
+# Database (async PostgreSQL)
+sqlalchemy[asyncio]>=2.0.36
+asyncpg>=0.30.0
+alembic>=1.14.0
+
+# Redis (event bus)
+redis>=5.2.0
+
+# Structured logging
+structlog>=24.4.0
+
+# Metrics
+prometheus-client>=0.21.0
+prometheus-fastapi-instrumentator>=7.0.0
+
+# Async utilities
+anyio>=4.8.0
+
+# Environment
+python-dotenv>=1.0.0

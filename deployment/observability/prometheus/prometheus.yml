@@ -1,0 +1,43 @@
+# =============================================================================
+# PROMETHEUS CONFIGURATION
+# =============================================================================
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'eco-loop-k8s'
+    environment: 'production'
+
+rule_files:
+  - 'alerts.yml'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'alertmanager:9093'
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['gateway:8000', 'eco-loop-gateway.eco-loop.svc:8000']
+
+  - job_name: 'simulation-service'
+    static_configs:
+      - targets: ['simulation-service:8001', 'eco-loop-simulation.eco-loop.svc:8001']
+
+  - job_name: 'agent-service'
+    static_configs:
+      - targets: ['agent-service:8002', 'eco-loop-agent.eco-loop.svc:8002']
+
+  - job_name: 'analytics-service'
+    static_configs:
+      - targets: ['analytics-service:8003', 'eco-loop-analytics.eco-loop.svc:8003']
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: 'postgresql'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
