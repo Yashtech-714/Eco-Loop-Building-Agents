@@ -44,4 +44,4 @@ anyio>=4.8.0
 tenacity>=9.0.0       # Retry logic for LLM calls + HTTP client
 
 # Environment
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
