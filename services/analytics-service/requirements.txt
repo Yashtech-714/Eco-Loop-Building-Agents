@@ -14,7 +14,7 @@ structlog>=24.4.0
 prometheus-client>=0.21.0
 prometheus-fastapi-instrumentator>=7.0.0
 anyio>=4.8.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 pyyaml>=6.0.2
 
 # WebSocket support
