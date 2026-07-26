@@ -29,7 +29,7 @@ redis>=5.2.0
 
 # CORS & multipart
 python-multipart>=0.0.20
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 
 # WebSocket proxying
 websockets>=14.1
